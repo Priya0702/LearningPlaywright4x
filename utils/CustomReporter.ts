@@ -20,6 +20,7 @@ interface TestData {
   tags: string[];
   priority: string;
   error?: string;
+  traceFile?: string;
   steps: StepData[];
 }
 
@@ -58,6 +59,21 @@ class CustomReporter implements Reporter {
   onTestEnd(test: TestCase, result: TestResult): void {
     const tags = test.tags;
     const priority = tags.find(tag => /^@(p0|p1|smoke)$/i.test(tag)) ?? '';
+    const trace = result.attachments.find(attachment => attachment.name === 'trace');
+    let traceFile: string | undefined;
+
+    if (trace?.path || trace?.body) {
+      const tracesDirectory = path.join(path.dirname(this.outputFile), 'traces');
+      fs.mkdirSync(tracesDirectory, { recursive: true });
+      traceFile = `test-${this.tests.length + 1}-retry-${result.retry}.zip`;
+      const destination = path.join(tracesDirectory, traceFile);
+
+      if (trace.path) {
+        fs.copyFileSync(trace.path, destination);
+      } else if (trace.body) {
+        fs.writeFileSync(destination, trace.body);
+      }
+    }
 
     this.tests.push({
       title: test.title,
@@ -71,6 +87,7 @@ class CustomReporter implements Reporter {
       tags,
       priority,
       error: result.error?.message,
+      traceFile,
       steps: this.stepsByTest.get(test.id) ?? [],
     });
     this.stepsByTest.delete(test.id);
@@ -103,6 +120,9 @@ class CustomReporter implements Reporter {
             ).join('')}</ol>` : ''}
           </details>`
         : '';
+      const traceLink = test.traceFile
+        ? `<a class="trace-link" href="traces/${encodeURIComponent(test.traceFile)}">Trace ZIP</a>`
+        : '';
       const searchable = `${test.title} ${test.file} ${test.tags.join(' ')}`.toLowerCase();
 
       return `<tr class="test-row status-${this.escapeHtml(test.status)}"
@@ -111,7 +131,7 @@ class CustomReporter implements Reporter {
           data-search="${this.escapeHtml(searchable)}">
         <td>${index + 1}</td>
         <td class="suite">${this.escapeHtml(test.suite)}</td>
-        <td class="test-name">${this.escapeHtml(test.title)}${details}</td>
+        <td class="test-name">${this.escapeHtml(test.title)}${details}${traceLink}</td>
         <td>TTA-QA</td>
         <td>${this.escapeHtml(test.priority || '—')}</td>
         <td>${tags}</td>
@@ -177,6 +197,7 @@ class CustomReporter implements Reporter {
     .test-details li { padding: 3px 0; }
     .test-details li.failed, .error { color: #bc2635; }
     .test-details li span { color: #8492a8; }
+    .trace-link { display: inline-block; margin: 7px 8px 0 0; color: #078b68; font-size: 10px; }
     .error { max-width: 520px; padding: 8px; border-radius: 5px; background: #fff1f2; overflow-wrap: anywhere; white-space: pre-wrap; }
     .empty { padding: 28px; color: #79869a; text-align: center; font-size: 13px; }
     .panel[hidden], .test-row[hidden] { display: none; }

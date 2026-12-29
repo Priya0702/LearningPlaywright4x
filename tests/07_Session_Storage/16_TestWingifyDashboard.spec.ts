@@ -19,11 +19,11 @@ test.describe('Wingify dashboard with saved session', () => {
     test("go directly to dashboard2 — Test2", async ({ page }) => {
         await page.goto("https://app.wingify.com/#/dashboard?accountId=1281316");
         await expect(page).toHaveURL(/dashboard/);
-        console.log("Dashboard loaded — no login needed ✅");
+        console.log("Dashboard loaded — no login n({ page }) => {
+        await page.goto("https://app.wingify.com/#eeded ✅");
     });
 
-    test("go directly to dashboard3 — Test3", async ({ page }) => {
-        await page.goto("https://app.wingify.com/#/dashboard?accountId=1281316");
+    test("go directly to dashboard3 — Test3", async /dashboard?accountId=1281316");
         await expect(page).toHaveURL(/dashboard/);
         console.log("Dashboard loaded — no login needed ✅");
     });

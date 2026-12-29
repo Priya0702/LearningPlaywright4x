@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ screenshot: 'off', video: 'off', trace: 'off' });
+test.use({ screenshot: 'off', video: 'off', trace: 'on' });
 
 test('TTA Cart locked_out_user @epic', async ({ page }) => {
   let stepNumber = 0;
