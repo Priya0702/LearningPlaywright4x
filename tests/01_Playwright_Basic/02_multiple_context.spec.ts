@@ -1,23 +1,18 @@
-import { chromium } from "playwright";
-async function multiUserTest() {
-    let browser = await chromium.launch({ headless: false });
-    // Admin
-    let adminContext = await browser.newContext();
-    let adminPage = await adminContext.newPage();
-    await adminPage.goto("https://app.vwo.com/login");
-    console.log("Admin: on login page");
+import { test } from '@playwright/test';
 
-    // Viewer
-    let viewerContext = await browser.newContext();
-    let viewerPage = await viewerContext.newPage();
-    await viewerPage.goto("https://app.vwo.com/login");
-    console.log("Viewer: on login page");
+test('admin and viewer use separate sessions', async ({ browser }) => {
+  // Admin
+  const adminContext = await browser.newContext();
+  const adminPage = await adminContext.newPage();
+  await adminPage.goto('https://app.vwo.com/login');
+  console.log('Admin: on login page');
 
-    
-    await adminContext.close();
-    await viewerContext.close();
-    await browser.close();
+  // Viewer
+  const viewerContext = await browser.newContext();
+  const viewerPage = await viewerContext.newPage();
+  await viewerPage.goto('https://app.vwo.com/login');
+  console.log('Viewer: on login page');
 
-}
-multiUserTest();
-
+  await adminContext.close();
+  await viewerContext.close();
+});
